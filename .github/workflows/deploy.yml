@@ -6,7 +6,25 @@ on:
   workflow_dispatch:
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar prueba unitaria
+        run: python -m unittest -v
+
   build-and-push:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Descargar código
@@ -24,8 +42,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/hola-devops:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/hola-devops:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/practica-final-devops:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/practica-final-devops:${{ github.sha }}
 
   deploy:
     needs: build-and-push
@@ -33,7 +51,7 @@ jobs:
     steps:
       - name: Desplegar en Render
         run: |
-          curl --fail -X POST "https://api.render.com/v1/services/${{ secrets.WEB_SERVICE }}/deploys" \
+          curl --fail-with-body -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
             -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
             -H "Content-Type: application/json" \
             -d '{"clearCache":"do_not_clear"}'
