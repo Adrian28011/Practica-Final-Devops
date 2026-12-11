@@ -5,7 +5,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def hola():
-    return "¡Hola Mundo desde la Práctica Final de DevOps!"
+    return "Saludos desde DevOps"
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
